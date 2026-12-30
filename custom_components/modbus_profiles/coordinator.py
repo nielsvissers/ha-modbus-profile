@@ -8,7 +8,6 @@ import struct
 
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed #type: ignore
 
-from .const import ALARM_DEFS, SENSOR_DEFS, STATUS_MEANINGS
 from .hub import ModbusProfilesHub
 
 _LOGGER = logging.getLogger(__name__)

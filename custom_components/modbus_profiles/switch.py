@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, REG_GRID_ONOFF
 from .coordinator import ModbusProfilesDeviceCoordinator
@@ -14,10 +15,10 @@ async def async_setup_entry(hass, entry, async_add_entities: AddEntitiesCallback
     async_add_entities([ModbusProfilesGridSwitch(c) for c in data["coordinators"]])
 
 
-class ModbusProfilesGridSwitch(ModbusProfilesDeviceCoordinator, SwitchEntity):
+class ModbusProfilesGridSwitch(CoordinatorEntity, SwitchEntity):
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator):
+    def __init__(self, coordinator: ModbusProfilesDeviceCoordinator):
         super().__init__(coordinator)
         self._attr_name = "Grid aan/uit"
         self._attr_unique_id = f"{coordinator.hub.name}_{coordinator.slave}_grid"

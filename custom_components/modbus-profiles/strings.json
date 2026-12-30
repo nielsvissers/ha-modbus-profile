@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Solis Modbus hub",
+        "description": "Maak de fysieke RS485-bus (of TCP-gateway) aan. Voeg daarna toestellen toe via Opties.",
+        "data": {
+          "name": "Naam van de hub",
+          "type": "Verbindingstype",
+          "port": "Seriële poort (bijv. /dev/ttyUSB0)",
+          "baudrate": "Baudrate",
+          "parity": "Pariteit",
+          "host": "IP-adres of hostnaam",
+          "tcp_port": "TCP-poort",
+          "timeout": "Timeout (s)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kan geen verbinding maken met de bus."
+    }
+  }
+}

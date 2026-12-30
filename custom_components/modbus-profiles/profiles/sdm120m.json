@@ -1,0 +1,22 @@
+{
+  "key": "sdm120m",
+  "name": "Eastron SDM120M",
+  "manufacturer": "Eastron",
+  "function_code": 4,
+  "address_offset": 0,
+  "poll_interval": 10,
+  "sensors": [
+    {"key": "voltage_l1",  "address": 0,    "count": 2, "dtype": "f32", "scale": 1,   "unit": "V",   "device_class": "voltage",  "state_class": "measurement"},
+    {"key": "current_l1",  "address": 6,    "count": 2, "dtype": "f32", "scale": 1,   "unit": "A",   "device_class": "current",  "state_class": "measurement"},
+    {"key": "active_power","address": 12,   "count": 2, "dtype": "f32", "scale": 1,   "unit": "W",   "device_class": "power",    "state_class": "measurement"},
+    {"key": "apparent_power","address": 18, "count": 2, "dtype": "f32", "scale": 1,   "unit": "VA",  "device_class": "apparent_power", "state_class": "measurement"},
+    {"key": "reactive_power","address": 24, "count": 2, "dtype": "f32", "scale": 1,   "unit": "var", "device_class": "reactive_power", "state_class": "measurement"},
+    {"key": "power_factor","address": 30,   "count": 2, "dtype": "f32", "scale": 1,   "unit": "None",  "device_class": "power_factor", "state_class": "measurement"},
+    {"key": "frequency",   "address": 70,   "count": 2, "dtype": "f32", "scale": 1,   "unit": "Hz",  "device_class": "frequency", "state_class": "measurement"},
+    {"key": "import_energy","address": 72,  "count": 2, "dtype": "f32", "scale": 1,   "unit": "kWh", "device_class": "energy",   "state_class": "total_increasing"},
+    {"key": "export_energy","address": 74,  "count": 2, "dtype": "f32", "scale": 1,   "unit": "kWh", "device_class": "energy",   "state_class": "total_increasing"},
+    {"key": "total_energy","address": 342,  "count": 2, "dtype": "f32", "scale": 1,   "unit": "kWh", "device_class": "energy",   "state_class": "total_increasing"}
+  ],
+  "controls": [],
+  "detect": {"register": 35000, "equals": null, "signature": "eastron"}
+}

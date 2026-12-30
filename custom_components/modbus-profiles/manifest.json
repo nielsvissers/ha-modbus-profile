@@ -1,0 +1,12 @@
+{
+  "domain": "modbus_profiles",
+  "name": "Modbus Profiles",
+  "codeowners": ["@nielsvissers"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/nielsvissers/ha-modbus-profiles",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/nielsvissers/ha-modbus-profiles/issues",
+  "requirements": ["pymodbus>=3.6.0"],
+  "version": "0.1.0"
+}

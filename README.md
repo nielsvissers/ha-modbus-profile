@@ -1,1 +1,1 @@
-# ha-modbus-profile
+# ha-modbus-profiles

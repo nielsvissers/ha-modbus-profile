@@ -1,24 +1,22 @@
-"""Sensoren voor elk toestel op de hub."""
+"""Sensoren voor elk toestel, volledig uit het profiel."""
 
 from __future__ import annotations
 
-from homeassistant.components.sensor import (
-    SensorDeviceClass, SensorEntity, SensorStateClass,
-)
-from homeassistant.const import UnitOfEnergy, UnitOfPower, UnitOfTemperature
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.components.sensor import (    SensorDeviceClass, SensorEntity, SensorStateClass,) #type: ignore
+from homeassistant.helpers.entity import DeviceInfo #type: ignore
+from homeassistant.helpers.entity_platform import AddEntitiesCallback #type: ignore
+from homeassistant.helpers.update_coordinator import CoordinatorEntity #type: ignore
 
-from .const import SENSOR_DEFS, DOMAIN
+from .const import DOMAIN
 from .coordinator import ModbusProfilesDeviceCoordinator
 
 
 async def async_setup_entry(hass, entry, async_add_entities: AddEntitiesCallback):
-    data = hass.data[DOMAIN][entry.entry_id]
+    store = hass.data[DOMAIN][entry.entry_id]
     entities = []
-    for coordinator in data["coordinators"]:
-        for (name, addr, count, fc, dtype, scale, unit, dc, sc) in SENSOR_DEFS:
-            entities.append(ModbusProfilesSensor(coordinator, name, addr, unit, dc, sc))
+    for coordinator in store["coordinators"]:
+        for s in coordinator.profile.get("sensors", []):
+            entities.append(ProfileSensor(coordinator, s))
     async_add_entities(entities)
 
 
@@ -28,43 +26,43 @@ _STATE_CLASS = {
     "total_increasing": SensorStateClass.TOTAL_INCREASING,
 }
 
+_DC = {
+    "power": SensorDeviceClass.POWER, "energy": SensorDeviceClass.ENERGY,
+    "voltage": SensorDeviceClass.VOLTAGE, "current": SensorDeviceClass.CURRENT,
+    "temperature": SensorDeviceClass.TEMPERATURE, "frequency": SensorDeviceClass.FREQUENCY,
+    "reactive_power": SensorDeviceClass.REACTIVE_POWER,
+    "apparent_power": SensorDeviceClass.APPARENT_POWER,
+    "power_factor": SensorDeviceClass.POWER_FACTOR,
+}
 
-class ModbusProfilesSensor(CoordinatorEntity, SensorEntity):
+
+class ProfileSensor(CoordinatorEntity, SensorEntity):
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator: ModbusProfilesDeviceCoordinator, key, addr, unit, dc, sc):
+    def __init__(self, coordinator: ModbusProfilesDeviceCoordinator, s: dict):
         super().__init__(coordinator)
-        self._key = key
-        self._addr = addr
-        self._attr_name = key.replace("_", " ").capitalize()
-        self._attr_unique_id = f"{coordinator.hub.name}_{coordinator.slave}_{key}"
-        self._attr_native_unit_of_measurement = unit
-        self._attr_device_class = {
-            "power": SensorDeviceClass.POWER,
-            "energy": SensorDeviceClass.ENERGY,
-            "voltage": SensorDeviceClass.VOLTAGE,
-            "current": SensorDeviceClass.CURRENT,
-            "temperature": SensorDeviceClass.TEMPERATURE,
-            "frequency": SensorDeviceClass.FREQUENCY,
-            "reactive_power": SensorDeviceClass.REACTIVE_POWER,
-            "apparent_power": SensorDeviceClass.APPARENT_POWER,
-        }.get(dc)
-        self._attr_state_class = _STATE_CLASS.get(sc)
+        self._key = s["key"]
+        self._attr_name = s.get("name", s["key"].replace("_", " ").capitalize())
+        self._attr_unique_id = f"{coordinator.hub.name}_{coordinator.slave}_{s['key']}"
+        self._attr_native_unit_of_measurement = s.get("unit")
+        self._attr_device_class = _DC.get(s.get("device_class"))
+        self._attr_state_class = _STATE_CLASS.get(s.get("state_class"))
 
     @property
-    def device_info(self):
-        c = self.coordinator
-        return {
-            "identifiers": {(DOMAIN, f"{c.hub.name}_{c.slave}")},
-            "name": c.device_config["name"],
-            "manufacturer": "Solis (Ginlong)",
-            "model": c.device_config.get("profile", "Solis 4G"),
-            "via_device": (DOMAIN, c.hub.name),
-        }
+    def device_info(self) -> DeviceInfo:
+        return _device_info(self.coordinator)
 
     @property
     def native_value(self):
-        sensors = self.coordinator.data.get("sensors", {})
-        if self._key == "inverter_status":
-            return self.coordinator.data.get("status_text")
-        return sensors.get(self._key)
+        return self.coordinator.data.get("sensors", {}).get(self._key)
+
+
+def _device_info(coordinator: ModbusProfilesDeviceCoordinator) -> DeviceInfo:
+    p = coordinator.profile
+    return DeviceInfo(
+        identifiers={(DOMAIN, f"{coordinator.hub.name}_{coordinator.slave}")},
+        name=coordinator.device_config["name"],
+        manufacturer=p.get("manufacturer"),
+        model=p.get("name"),
+        via_device=(DOMAIN, coordinator.hub.name),
+    )

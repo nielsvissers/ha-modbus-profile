@@ -1,40 +1,38 @@
-"""Alarmsensoren (FC02) per toestel."""
+"""Alarm-/statussensoren (FC02) uit het profiel."""
 
 from __future__ import annotations
 
-from homeassistant.components.binary_sensor import BinarySensorEntity
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.components.binary_sensor import BinarySensorEntity #type: ignore
+from homeassistant.helpers.entity_platform import AddEntitiesCallback #type: ignore
+from homeassistant.helpers.update_coordinator import CoordinatorEntity #type: ignore
 
-from .const import ALARM_DEFS, DOMAIN
+from .const import DOMAIN
 from .coordinator import ModbusProfilesDeviceCoordinator
+from .sensor import _device_info
 
 
 async def async_setup_entry(hass, entry, async_add_entities: AddEntitiesCallback):
-    data = hass.data[DOMAIN][entry.entry_id]
+    store = hass.data[DOMAIN][entry.entry_id]
     entities = []
-    for coordinator in data["coordinators"]:
-        for key, addr in ALARM_DEFS:
-            entities.append(ModbusProfilesAlarm(coordinator, key, addr))
+    for coordinator in store["coordinators"]:
+        for a in coordinator.profile.get("binary_sensors", []):
+            entities.append(ProfileBinarySensor(coordinator, a))
     async_add_entities(entities)
 
 
-class ModbusProfilesAlarm(CoordinatorEntity, BinarySensorEntity):
+class ProfileBinarySensor(CoordinatorEntity, BinarySensorEntity):
     _attr_has_entity_name = True
+    _attr_device_class = "problem"
 
-    def __init__(self, coordinator: ModbusProfilesDeviceCoordinator, key, addr):
+    def __init__(self, coordinator: ModbusProfilesDeviceCoordinator, a: dict):
         super().__init__(coordinator)
-        self._key = key
-        self._attr_name = f"Alarm {key.replace('_', ' ')}"
-        self._attr_unique_id = f"{coordinator.hub.name}_{coordinator.slave}_{key}_alarm"
-        self._attr_device_class = "problem"
+        self._key = a["key"]
+        self._attr_name = a.get("name", f"Alarm {a['key'].replace('_', ' ')}")
+        self._attr_unique_id = f"{coordinator.hub.name}_{coordinator.slave}_{a['key']}_alarm"
 
     @property
     def device_info(self):
-        c = self.coordinator
-        return {"identifiers": {(DOMAIN, f"{c.hub.name}_{c.slave}")},
-                "name": c.device_config["name"],
-                "via_device": (DOMAIN, c.hub.name)}
+        return _device_info(self.coordinator)
 
     @property
     def is_on(self):

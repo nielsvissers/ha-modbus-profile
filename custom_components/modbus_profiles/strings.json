@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Modbus Profiles hub",
-        "description": "Maak de fysieke RS485-bus (of TCP-gateway) aan. Voeg daarna toestellen toe via Opties.",
+        "title": "Modbus Hub",
+        "description": "Maak de fysieke Modbus-bus (of TCP-gateway) aan. Voeg daarna toestellen toe via Opties. Dit is een aparte integratie, los van de standaard Home Assistant Modbus-integratie.",
         "data": {
           "name": "Naam van de hub",
           "type": "Verbindingstype",
@@ -17,7 +17,8 @@
       }
     },
     "error": {
-      "cannot_connect": "Kan geen verbinding maken met de bus."
+      "cannot_connect": "Kan geen verbinding maken met de bus.",
+      "duplicate_device": "Er bestaat al een toestel met deze naam."
     }
   }
 }

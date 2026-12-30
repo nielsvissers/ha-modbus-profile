@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import logging
 
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.config_entries import ConfigEntry #type: ignore
+from homeassistant.const import Platform #type: ignore
+from homeassistant.core import HomeAssistant #type: ignore
 
 from .const import CONF_ADDRESS, CONF_HUB, CONF_OFFSET, CONF_PROFILE, DOMAIN
 from .coordinator import ModbusProfilesDeviceCoordinator
 from .hub import ModbusProfilesHub
+from .profiles import load_profiles
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.NUMBER, Platform.SWITCH]
@@ -19,23 +20,30 @@ PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.NUMBER, Platform.
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(DOMAIN, {})
     hub_cfg = entry.data[CONF_HUB]
-    hub = hass.data[DOMAIN].get(entry.entry_id, {}).get("hub")
-    if hub is None:
+    store = hass.data[DOMAIN].get(entry.entry_id)
+    if store is None:
         hub = ModbusProfilesHub(hass, hub_cfg["name"], hub_cfg)
         if not await hub.async_connect():
             return False
-        hass.data[DOMAIN][entry.entry_id] = {"hub": hub}
+        store = {"hub": hub}
+        hass.data[DOMAIN][entry.entry_id] = store
 
+    profiles = load_profiles(hass)
+    hub = store["hub"]
     hub.coordinators = []
-    hub.devices = entry.data.get("devices", [])
-    for dev in hub.devices:
-        coordinator = ModbusProfilesDeviceCoordinator(hass, hub, dev)
+    for dev in entry.data.get("devices", []):
+        profile = profiles.get(dev["profile"])
+        if profile is None:
+            _LOGGER.warning("Profiel %s niet gevonden, toestel %s overgeslagen",
+                            dev["profile"], dev["name"])
+            continue
+        coordinator = ModbusProfilesDeviceCoordinator(hass, hub, dev, profile)
         await coordinator.async_config_entry_first_refresh()
         hub.coordinators.append(coordinator)
 
-    hass.data[DOMAIN][entry.entry_id]["coordinators"] = hub.coordinators
+    store["coordinators"] = hub.coordinators
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    entry.async_on_unload(entry.add_update_listener(async_reload_entry))
+    entry.async_on_unload(entry.add_update_listener(lambda h, e: h.config_entries.async_reload(e.entry_id)))
     return True
 
 

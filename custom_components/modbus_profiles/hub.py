@@ -6,10 +6,10 @@ import asyncio
 import logging
 from typing import Any
 
-from pymodbus.client import AsyncModbusSerialClient, AsyncModbusTcpClient
-from pymodbus.exceptions import ModbusException
+from pymodbus.client import AsyncModbusSerialClient, AsyncModbusTcpClient #type: ignore
+from pymodbus.exceptions import ModbusException #type: ignore
 
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant #type: ignore
 
 from .const import HUB_TYPE_SERIAL, HUB_TYPE_TCP
 
@@ -39,7 +39,7 @@ class ModbusProfilesHub:
                 port=config.get("tcp_port", 502),
                 timeout=config.get("timeout", 3),
             )
-        self.devices: list[dict[str, Any]] = []  # gevuld door __init__.py
+        self.devices: list[dict[str, Any]] = []
         self.coordinators: list = []
 
     async def async_connect(self) -> bool:
@@ -54,7 +54,6 @@ class ModbusProfilesHub:
             if not self.client.connected:
                 await self.client.connect()
             try:
-                # pymodbus 3.x API:
                 if fc == 3:
                     result = await self.client.read_holding_registers(
                         address=start, count=count, slave=slave)
@@ -62,10 +61,21 @@ class ModbusProfilesHub:
                     result = await self.client.read_input_registers(
                         address=start, count=count, slave=slave)
             except ModbusException as err:
-                raise ConnectionError(f"Modbus-fout bij {self.name}: {err}") from err
+                raise ConnectionError(f"Modbus-fout: {err}") from err
             if result.isError():
-                raise ConnectionError(f"Modbus-foutantwoord bij {self.name}: {result}")
+                raise ConnectionError(f"Modbus-foutantwoord: {result}")
             return result.registers
+
+    async def read_discrete(self, slave: int, address: int) -> bool | None:
+        async with self._lock:
+            if not self.client.connected:
+                await self.client.connect()
+            try:
+                result = await self.client.read_discrete_inputs(
+                    address=address, count=1, slave=slave)
+            except ModbusException:
+                return None
+            return None if result.isError() else bool(result.bits[0])
 
     async def write_register(self, slave: int, address: int, value: int) -> bool:
         async with self._lock:
@@ -74,3 +84,9 @@ class ModbusProfilesHub:
             result = await self.client.write_register(
                 address=address, value=value, slave=slave)
             return not result.isError()
+
+    def read_registers_sync_probe(self, slave, start, count, fc):
+        """Alleen voor detectie in de config flow (blocking wrapper)."""
+        import asyncio as _a
+        return _a.get_event_loop().run_until_complete(
+            self.read_registers(slave, start, count, fc))

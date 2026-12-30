@@ -1,46 +1,50 @@
-"""Vermogenslimiet instelbaar per toestel (register 3051)."""
+"""Instelbare waarden (controls type 'number') uit het profiel."""
 
 from __future__ import annotations
 
-from homeassistant.components.number import NumberEntity, NumberMode
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.components.number import NumberEntity, NumberMode #type: ignore
+from homeassistant.helpers.update_coordinator import CoordinatorEntity #type: ignore
+from homeassistant.helpers.entity_platform import AddEntitiesCallback #type: ignore
 
 from .const import DOMAIN
 from .coordinator import ModbusProfilesDeviceCoordinator
+from .sensor import _device_info
 
 
 async def async_setup_entry(hass, entry, async_add_entities: AddEntitiesCallback):
-    data = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities(
-        [ModbusProfilesPowerLimit(c) for c in data["coordinators"]])
+    store = hass.data[DOMAIN][entry.entry_id]
+    entities = []
+    for coordinator in store["coordinators"]:
+        for c in coordinator.profile.get("controls", []):
+            if c.get("type") == "number":
+                entities.append(ProfileNumber(coordinator, c))
+    async_add_entities(entities)
 
 
-class ModbusProfilesPowerLimit(CoordinatorEntity, NumberEntity):
+class ProfileNumber(CoordinatorEntity, NumberEntity):
     _attr_has_entity_name = True
     _attr_mode = NumberMode.SLIDER
-    _attr_native_min_value = 0
-    _attr_native_max_value = 100
-    _attr_native_step = 1
-    _attr_native_unit_of_measurement = "%"
 
-    def __init__(self, coordinator:ModbusProfilesDeviceCoordinator):
+    def __init__(self, coordinator: ModbusProfilesDeviceCoordinator, c: dict):
         super().__init__(coordinator)
-        self._attr_name = "Vermogenslimiet"
-        self._attr_unique_id = f"{coordinator.hub.name}_{coordinator.slave}_power_limit"
-        self._attr_device_info = {
-            "identifiers": {(DOMAIN, f"{coordinator.hub.name}_{coordinator.slave}")},
-            "name": coordinator.device_config["name"],
-            "via_device": (DOMAIN, coordinator.hub.name),
-        }
+        self._ctrl = c
+        self._attr_name = c.get("name", c["key"].replace("_", " ").capitalize())
+        self._attr_unique_id = f"{coordinator.hub.name}_{coordinator.slave}_{c['key']}"
+        self._attr_native_min_value = c.get("min", 0)
+        self._attr_native_max_value = c.get("max", 100)
+        self._attr_native_step = c.get("step", 1)
+        self._attr_native_unit_of_measurement = c.get("unit")
+
+    @property
+    def device_info(self):
+        return _device_info(self.coordinator)
 
     @property
     def native_value(self):
-        return self.coordinator.data.get("sensors", {}).get("power_limit_pct")
+        return self.coordinator.data.get("sensors", {}).get(self._ctrl["key"])
 
     async def async_set_native_value(self, value: float):
         c = self.coordinator
-        # 4G: tabel 3051 -> verzend 3050 (offset -1); vóór het schrijven
-        # moet de power limit switch aan staan (register 3089 = 0xAA).
-        await c.hub.write_register(c.slave, 3051 + c.offset, int(value))
+        await c.hub.write_register(
+            c.slave, self._ctrl["address"] + c.offset, int(value))
         await c.async_request_refresh()

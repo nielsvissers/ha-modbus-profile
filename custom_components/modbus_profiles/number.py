@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import ModbusProfilesDeviceCoordinator
@@ -15,7 +16,7 @@ async def async_setup_entry(hass, entry, async_add_entities: AddEntitiesCallback
         [ModbusProfilesPowerLimit(c) for c in data["coordinators"]])
 
 
-class ModbusProfilesPowerLimit(ModbusProfilesDeviceCoordinator, NumberEntity):
+class ModbusProfilesPowerLimit(CoordinatorEntity, NumberEntity):
     _attr_has_entity_name = True
     _attr_mode = NumberMode.SLIDER
     _attr_native_min_value = 0
@@ -23,7 +24,7 @@ class ModbusProfilesPowerLimit(ModbusProfilesDeviceCoordinator, NumberEntity):
     _attr_native_step = 1
     _attr_native_unit_of_measurement = "%"
 
-    def __init__(self, coordinator):
+    def __init__(self, coordinator:ModbusProfilesDeviceCoordinator):
         super().__init__(coordinator)
         self._attr_name = "Vermogenslimiet"
         self._attr_unique_id = f"{coordinator.hub.name}_{coordinator.slave}_power_limit"

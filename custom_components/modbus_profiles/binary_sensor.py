@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import ALARM_DEFS, DOMAIN
 from .coordinator import ModbusProfilesDeviceCoordinator
@@ -18,10 +19,10 @@ async def async_setup_entry(hass, entry, async_add_entities: AddEntitiesCallback
     async_add_entities(entities)
 
 
-class ModbusProfilesAlarm(ModbusProfilesDeviceCoordinator, BinarySensorEntity):
+class ModbusProfilesAlarm(CoordinatorEntity, BinarySensorEntity):
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator, key, addr):
+    def __init__(self, coordinator: ModbusProfilesDeviceCoordinator, key, addr):
         super().__init__(coordinator)
         self._key = key
         self._attr_name = f"Alarm {key.replace('_', ' ')}"

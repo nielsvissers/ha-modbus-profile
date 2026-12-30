@@ -9,7 +9,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 
 from .const import CONF_ADDRESS, CONF_HUB, CONF_OFFSET, CONF_PROFILE, DOMAIN
-from .coordinator import DeviceCoordinator
+from .coordinator import ModbusProfilesDeviceCoordinator
 from .hub import ModbusProfilesHub
 
 _LOGGER = logging.getLogger(__name__)
@@ -29,7 +29,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hub.coordinators = []
     hub.devices = entry.data.get("devices", [])
     for dev in hub.devices:
-        coordinator = DeviceCoordinator(hass, hub, dev)
+        coordinator = ModbusProfilesDeviceCoordinator(hass, hub, dev)
         await coordinator.async_config_entry_first_refresh()
         hub.coordinators.append(coordinator)
 

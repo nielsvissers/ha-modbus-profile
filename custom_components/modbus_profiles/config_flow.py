@@ -10,7 +10,7 @@ from homeassistant import config_entries # type: ignore
 from homeassistant.core import callback # type: ignore
 
 from .const import CONF_ADDRESS, CONF_HUB, CONF_OFFSET, CONF_PROFILE, DOMAIN
-from .profiles import load_profiles
+from .profiles import async_load_profiles
 from .const import HUB_TYPE_SERIAL, HUB_TYPE_TCP
 
 
@@ -74,7 +74,7 @@ class ModbusProfilesOptionsFlow(config_entries.OptionsFlow):
         self.entry = entry
 
     async def async_step_init(self, user_input=None):
-        profiles = load_profiles(self.hass)
+        profiles = await async_load_profiles(self.hass)
         devices = self.entry.data.get("devices", [])
         errors = {}
         if user_input is not None:

@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant #type: ignore
 from .const import CONF_ADDRESS, CONF_HUB, CONF_OFFSET, CONF_PROFILE, DOMAIN
 from .coordinator import ModbusProfilesDeviceCoordinator
 from .hub import ModbusProfilesHub
-from .profiles import load_profiles
+from .profiles import async_load_profiles
 
 _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.NUMBER, Platform.SWITCH]
@@ -28,7 +28,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         store = {"hub": hub}
         hass.data[DOMAIN][entry.entry_id] = store
 
-    profiles = load_profiles(hass)
+    profiles = await async_load_profiles(hass)
     hub = store["hub"]
     hub.coordinators = []
     for dev in entry.data.get("devices", []):

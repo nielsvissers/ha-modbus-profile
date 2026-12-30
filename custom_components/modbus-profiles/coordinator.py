@@ -27,7 +27,7 @@ def decode(registers, dtype):
     return registers[0]
 
 
-class DeviceCoordinator(DataUpdateCoordinator):
+class ModbusProfilesDeviceCoordinator(DataUpdateCoordinator):
     """Pollt de sensors en alarmen van één omvormer."""
 
     def __init__(self, hass, hub: ModbusProfilesHub, device_config: dict) -> None:

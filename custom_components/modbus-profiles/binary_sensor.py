@@ -6,7 +6,7 @@ from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import ALARM_DEFS, DOMAIN
-from .coordinator import DeviceCoordinator
+from .coordinator import ModbusProfilesDeviceCoordinator
 
 
 async def async_setup_entry(hass, entry, async_add_entities: AddEntitiesCallback):
@@ -14,11 +14,11 @@ async def async_setup_entry(hass, entry, async_add_entities: AddEntitiesCallback
     entities = []
     for coordinator in data["coordinators"]:
         for key, addr in ALARM_DEFS:
-            entities.append(SolisAlarm(coordinator, key, addr))
+            entities.append(ModbusProfilesAlarm(coordinator, key, addr))
     async_add_entities(entities)
 
 
-class SolisAlarm(CoordinatorEntity, BinarySensorEntity):
+class ModbusProfilesAlarm(ModbusProfilesDeviceCoordinator, BinarySensorEntity):
     _attr_has_entity_name = True
 
     def __init__(self, coordinator, key, addr):

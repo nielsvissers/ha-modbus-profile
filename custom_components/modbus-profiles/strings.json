@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Solis Modbus hub",
+        "title": "Modbus Profiles hub",
         "description": "Maak de fysieke RS485-bus (of TCP-gateway) aan. Voeg daarna toestellen toe via Opties.",
         "data": {
           "name": "Naam van de hub",

@@ -10,7 +10,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import SENSOR_DEFS, DOMAIN
-from .coordinator import DeviceCoordinator
+from .coordinator import ModbusProfilesDeviceCoordinator
 
 
 async def async_setup_entry(hass, entry, async_add_entities: AddEntitiesCallback):
@@ -32,7 +32,7 @@ _STATE_CLASS = {
 class ModbusProfilesSensor(CoordinatorEntity, SensorEntity):
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator: DeviceCoordinator, key, addr, unit, dc, sc):
+    def __init__(self, coordinator: ModbusProfilesDeviceCoordinator, key, addr, unit, dc, sc):
         super().__init__(coordinator)
         self._key = key
         self._addr = addr

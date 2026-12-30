@@ -9,22 +9,10 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 
-# Load the integration constants through the package, so this also works when
-# Home Assistant loads the integration from a directory containing a hyphen.
-from importlib import import_module
-
-# Some loaders execute this file with __package__ unset. In that case use the
-# actual Home Assistant package name for the hyphenated integration directory.
-_package = __package__ or "custom_components.modbus-profiles"
-_const = import_module(".const", _package)
-CONF_ADDRESS = _const.CONF_ADDRESS
-CONF_HUB = _const.CONF_HUB
-CONF_OFFSET = _const.CONF_OFFSET
-CONF_PROFILE = _const.CONF_PROFILE
-DOMAIN = _const.DOMAIN
-HUB_TYPE_SERIAL = _const.HUB_TYPE_SERIAL
-HUB_TYPE_TCP = _const.HUB_TYPE_TCP
-PROFILES = _const.PROFILES
+from .const import (
+    CONF_ADDRESS, CONF_HUB, CONF_OFFSET, CONF_PROFILE, DOMAIN,
+    HUB_TYPE_SERIAL, HUB_TYPE_TCP, PROFILES,
+)
 
 HUB_SCHEMA = vol.Schema({
     vol.Required("name"): str,

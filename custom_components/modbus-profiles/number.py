@@ -6,16 +6,16 @@ from homeassistant.components.number import NumberEntity, NumberMode
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
-from .coordinator import SolisDeviceCoordinator
+from .coordinator import ModbusProfilesDeviceCoordinator
 
 
 async def async_setup_entry(hass, entry, async_add_entities: AddEntitiesCallback):
     data = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
-        [SolisPowerLimit(c) for c in data["coordinators"]])
+        [ModbusProfilesPowerLimit(c) for c in data["coordinators"]])
 
 
-class SolisPowerLimit(CoordinatorEntity, NumberEntity):
+class ModbusProfilesPowerLimit(ModbusProfilesDeviceCoordinator, NumberEntity):
     _attr_has_entity_name = True
     _attr_mode = NumberMode.SLIDER
     _attr_native_min_value = 0

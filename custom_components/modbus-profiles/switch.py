@@ -6,15 +6,15 @@ from homeassistant.components.switch import SwitchEntity
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN, REG_GRID_ONOFF
-from .coordinator import DeviceCoordinator
+from .coordinator import ModbusProfilesDeviceCoordinator
 
 
 async def async_setup_entry(hass, entry, async_add_entities: AddEntitiesCallback):
     data = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities([SolisGridSwitch(c) for c in data["coordinators"]])
+    async_add_entities([ModbusProfilesGridSwitch(c) for c in data["coordinators"]])
 
 
-class SolisGridSwitch(CoordinatorEntity, SwitchEntity):
+class ModbusProfilesGridSwitch(ModbusProfilesDeviceCoordinator, SwitchEntity):
     _attr_has_entity_name = True
 
     def __init__(self, coordinator):

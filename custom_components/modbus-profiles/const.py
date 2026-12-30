@@ -1,6 +1,6 @@
 """Constanten en registerdefinities voor Solis omvormers."""
 
-DOMAIN = "ha_modbus_profiles"
+DOMAIN = "modbus_profiles"
 CONF_HUB = "hub"
 CONF_ADDRESS = "address"
 CONF_PROFILE = "profile"
